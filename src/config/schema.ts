@@ -23,6 +23,9 @@ export interface STTConfig {
 
   /** Path to GGML model .bin file. */
   readonly modelPath?: string;
+
+  /** Approximate length of chunks transcribed while recording. 0 disables. */
+  readonly chunkSeconds: number;
 }
 
 export interface AudioConfig {
@@ -70,6 +73,7 @@ export const DEFAULT_CONFIG: VoiceConfig = {
     language: "en",
     interimResults: true,
     modelPath: "models/ggml-base.en.bin",
+    chunkSeconds: 10,
   },
   audio: {
     sampleRate: 16000,

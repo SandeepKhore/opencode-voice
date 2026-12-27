@@ -7,6 +7,9 @@
 
 import { DEFAULT_CONFIG, type VoiceConfig, type VoiceMode } from "./schema";
 
+// Whisper pads every run to 30s of audio, so tiny chunks cost more than they save.
+const MIN_CHUNK_SECONDS = 5;
+
 export interface ResolvedConfig {
   /** Fully resolved voice configuration. */
   readonly voice: VoiceConfig;
@@ -73,8 +76,23 @@ function readEnvOverrides(): Partial<VoiceConfig> {
       modelPath: env.WHISPER_MODEL_PATH,
     };
   }
+  const chunkSeconds = parseChunkSeconds(env.VOICE_CHUNK_SECONDS);
+  if (chunkSeconds !== undefined) {
+    overrides.stt = {
+      ...(overrides.stt as typeof DEFAULT_CONFIG.stt ?? DEFAULT_CONFIG.stt),
+      chunkSeconds,
+    };
+  }
 
   return overrides as Partial<VoiceConfig>;
+}
+
+/** 0 turns chunking off; invalid values are ignored. */
+function parseChunkSeconds(value: string | undefined): number | undefined {
+  if (!value?.trim()) return undefined;
+  const seconds = Number(value);
+  if (!Number.isFinite(seconds) || seconds < 0) return undefined;
+  return seconds === 0 ? 0 : Math.max(seconds, MIN_CHUNK_SECONDS);
 }
 
 function mergeConfig(

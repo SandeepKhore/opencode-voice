@@ -134,6 +134,7 @@ export class VoiceController {
         language: this.config.stt.language,
         sampleRate: this.config.audio.sampleRate,
         interimResults: this.config.stt.interimResults,
+        chunkSeconds: this.config.stt.chunkSeconds,
         apiKey: "", // Will be set by the caller via resolved config
       });
 
@@ -180,6 +181,7 @@ export class VoiceController {
         language: this.config.stt.language,
         sampleRate: this.config.audio.sampleRate,
         interimResults: this.config.stt.interimResults,
+        chunkSeconds: this.config.stt.chunkSeconds,
         apiKey,
         whisperPath: this.config.stt.whisperPath,
         modelPath: this.config.stt.modelPath,
@@ -252,10 +254,14 @@ export class VoiceController {
     this.recorder.stop();
 
     this.transition("finalizing");
+    const session = this.session;
+    // cancel() already cleaned up, and a new recording may be running
+    const wasCancelled = () => this.session !== session || this.state === "idle";
 
     try {
       // Tell STT to flush and send final results
       await this.stt.finalize();
+      if (wasCancelled()) return;
 
       // Build final transcript
       if (this.session) {
@@ -273,9 +279,9 @@ export class VoiceController {
       this.handleError(err);
     } finally {
       // Always clean up and return to idle
-      await this.cleanup();
-      if ((this.state as string) !== "idle") {
-        this.transition("idle");
+      if (!wasCancelled()) {
+        await this.cleanup();
+        if (!wasCancelled()) this.transition("idle");
       }
     }
   }
