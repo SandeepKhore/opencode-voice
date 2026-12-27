@@ -30,6 +30,9 @@ export interface STTOptions {
 
   /** Path to GGML model bin (for whispercpp provider). */
   readonly modelPath?: string;
+
+  /** Transcribe in chunks of about this length while recording. 0/unset: off. */
+  readonly chunkSeconds?: number;
 }
 
 /**

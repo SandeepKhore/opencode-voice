@@ -18,6 +18,7 @@ describe("loadConfig", () => {
     delete process.env.VOICE_AUTO_SUBMIT;
     delete process.env.VOICE_STT_MODEL;
     delete process.env.VOICE_STT_LANGUAGE;
+    delete process.env.VOICE_CHUNK_SECONDS;
     delete process.env.WHISPER_PATH;
     delete process.env.WHISPER_MODEL_PATH;
   });
@@ -84,5 +85,20 @@ describe("loadConfig", () => {
 
     const config = loadConfig();
     assert.strictEqual(config.voice.stt.language, "es");
+  });
+
+  test("chunk length override via environment", () => {
+    const cases: Array<[string, number]> = [
+      ["15", 15],
+      ["0", 0], // off
+      ["1", 5], // raised to the minimum
+      ["", 10], // invalid values keep the default
+      ["abc", 10],
+      ["-3", 10],
+    ];
+    for (const [value, expected] of cases) {
+      process.env.VOICE_CHUNK_SECONDS = value;
+      assert.strictEqual(loadConfig().voice.stt.chunkSeconds, expected, `"${value}"`);
+    }
   });
 });

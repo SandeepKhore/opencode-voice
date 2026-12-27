@@ -153,6 +153,11 @@ With several windows open, every loaded location records the same audio, but eac
 Whisper.cpp (local, offline — the only provider). Requires: `whisper-cpp`
 installed, model downloaded, environment variables set (see Quick Setup).
 
+Longer recordings are transcribed in the background while you speak: audio is
+cut at a pause roughly every 10 seconds, so releasing the hotkey only waits for
+the last piece. This needs a model that runs faster than real time on your
+machine; if it can't keep up, try a smaller one such as `ggml-tiny.en.bin`.
+
 ---
 
 ## Configuration
@@ -167,6 +172,7 @@ installed, model downloaded, environment variables set (see Quick Setup).
 | `VOICE_AUTO_SUBMIT` | `false` | Auto-submit on finalization |
 | `VOICE_STT_MODEL` | `base.en` | Model identifier |
 | `VOICE_STT_LANGUAGE` | `en` | Language code (en, es, fr, de) |
+| `VOICE_CHUNK_SECONDS` | `10` | Approximate chunk length for transcribing while you speak (minimum 5; `0` transcribes everything on release) |
 
 ---
 
